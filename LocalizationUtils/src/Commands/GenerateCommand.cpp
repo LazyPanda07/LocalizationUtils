@@ -104,7 +104,7 @@ namespace commands
 				const std::string& pathToCurrentFile = localizationFiles[otherLanguage];
 				json::JsonParser languageParser = std::ifstream(pathToCurrentFile);
 				std::unordered_set<std::string> existingKeys;
-				std::unordered_map<const std::string*, const std::string*> values;
+				std::vector<std::pair<const std::string*, const std::string*>> values;
 
 				existingKeys.reserve(languageParser.getParsedData().size());
 				values.reserve(languageParser.getParsedData().size());
@@ -113,7 +113,7 @@ namespace commands
 				{
 					const std::string& key = *existingKeys.insert(keyLanguage).first;
 
-					values[&key] = &valueLanguage.get<std::string>();
+					values.emplace_back(&key, &valueLanguage.get<std::string>());
 				}
 
 				json::JsonBuilder updateBuilder = utility::copyOriginalLanguage(localizationKeys, existingKeys);
@@ -123,7 +123,11 @@ namespace commands
 					updateBuilder[*key] = *value;
 				}
 
-				std::ofstream(pathToCurrentFile) << updateBuilder;
+				if (!updateBuilder.getObject().is<std::nullptr_t>())
+				{
+					std::ofstream(pathToCurrentFile) << updateBuilder;
+				}
+
 				updatedHashes[otherLanguage] = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(pathToCurrentFile).rdbuf()).str());
 			}
 		}

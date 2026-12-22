@@ -11,7 +11,7 @@ namespace utility
 {
 	std::string getLocalizationUtilsVersion()
 	{
-		std::string version = "1.3.0";
+		std::string version = "1.3.1";
 
 		return version;
 	}

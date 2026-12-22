@@ -6,7 +6,7 @@ if (UNIX)
 	add_definitions(-D__LINUX__)
 endif (UNIX)
 
-project(LocalizationUtils VERSION 1.3.0)
+project(LocalizationUtils VERSION 1.3.1)
 
 add_executable(
 	${PROJECT_NAME}
