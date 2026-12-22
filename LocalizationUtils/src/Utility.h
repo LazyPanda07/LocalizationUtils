@@ -3,15 +3,16 @@
 #include <string>
 #include <filesystem>
 #include <unordered_set>
+#include <optional>
 
-#include "JSONBuilder.h"
-#include "JSONParser.h"
+#include <JsonBuilder.h>
+#include <JsonParser.h>
 
 namespace utility
 {
 	std::string getLocalizationUtilsVersion();
 
-	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const json::JsonBuilder& localizationData = {});
+	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const std::optional<json::JsonBuilder>& localizationData = std::nullopt);
 
 	json::JsonBuilder copyOriginalLanguage(const json::JsonParser& originalLanguageKeys, const std::unordered_set<std::string>& existingKeys = {});
 

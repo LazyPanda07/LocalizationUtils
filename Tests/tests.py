@@ -29,7 +29,7 @@ class Test(unittest.TestCase):
                 executable_path += "LinuxARM/LocalizationUtils"
                 working_dir += "LinuxARM"
 
-        print(f"Run in {working_dir}")
+        print(f"Running in {working_dir}")
 
         with open(f"{working_dir}/localization_utils_settings.json", "r") as file:
             settings = json.load(file)

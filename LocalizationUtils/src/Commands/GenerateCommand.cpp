@@ -7,6 +7,7 @@ namespace commands
 	void GenerateCommand::start(const std::filesystem::path& localizationFolder, const std::string& originalLanguage, const std::vector<std::string>& otherLanguages) const
 	{
 		json::JsonBuilder metaBuilder;
+		json::JsonBuilder defaultBuilder;
 
 		std::filesystem::create_directory(localizationFolder);
 
@@ -57,7 +58,7 @@ namespace commands
 
 			std::string language = std::string(fileName.begin() + fileName.rfind('_') + 1, fileName.begin() + fileName.rfind('.'));
 
-			localizationFiles[move(language)] = move(fileName);
+			localizationFiles.try_emplace(std::move(language), std::move(fileName));
 		}
 
 		if (localizationFiles.find(originalLanguage) == localizationFiles.end())

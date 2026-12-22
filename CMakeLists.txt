@@ -33,8 +33,8 @@ add_subdirectory(SHA256)
 target_include_directories(
 	${PROJECT_NAME} PRIVATE
 	LocalizationUtils/src/
-	JSON/src/
-	SHA256/src/
+	JSON/include/
+	SHA256/include/
 )
 
 target_link_libraries(

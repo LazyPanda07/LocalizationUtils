@@ -16,13 +16,13 @@
 #pragma comment(lib, "SHA256.lib")
 #endif // !__LINUX__
 
-using namespace std;
-
 int main(int argc, char** argv)
 {
+	using namespace std::string_view_literals;
+
 	if (argc <= 2)
 	{
-		cout << "No commands provided" << endl;
+		std::cerr << "No commands provided" << std::endl;
 
 		return -1;
 	}
@@ -31,24 +31,24 @@ int main(int argc, char** argv)
 		global::outputFolder = argv[3];
 	}
 
-	global::startFolder = filesystem::absolute(argv[1]).string();
+	global::startFolder = std::filesystem::absolute(argv[1]).string();
 
-	if (!filesystem::exists(global::startFolder))
+	if (!std::filesystem::exists(global::startFolder))
 	{
-		filesystem::create_directories(global::startFolder);
+		std::filesystem::create_directories(global::startFolder);
 	}
 
-	json::JsonParser settings = ifstream(utility::generateSettingsFile());
+	json::JsonParser settings = std::ifstream(utility::generateSettingsFile());
 
 	Validator validator(settings);
 
-	vector<string> errors = validator.validate();
+	std::vector<std::string> errors = validator.validate();
 
 	if (errors.size())
 	{
 		for (const auto& i : errors)
 		{
-			cout << i << endl;
+			std::cerr << i << std::endl;
 		}
 
 		return -2;
@@ -60,21 +60,21 @@ int main(int argc, char** argv)
 	{
 		runner.run(argv[2]);
 	}
-	catch (const bad_variant_access&)
+	catch (const std::bad_variant_access&)
 	{
-		cout << format(R"("{}" only accepts string values)"sv, settings::otherLanguagesSetting) << endl;
+		std::cerr << std::format(R"("{}" only accepts string values)"sv, settings::otherLanguagesSetting) << std::endl;
 
 		return -3;
 	}
-	catch (const out_of_range&)
+	catch (const std::out_of_range&)
 	{
-		cout << format(R"(Undefined command "{}")"sv, argv[1]) << endl;
+		std::cerr << std::format(R"(Undefined command "{}")"sv, argv[1]) << std::endl;
 
 		return -4;
 	}
-	catch (const runtime_error& e)
+	catch (const std::runtime_error& e)
 	{
-		cout << e.what() << endl;
+		std::cerr << e.what() << std::endl;
 
 		return -5;
 	}

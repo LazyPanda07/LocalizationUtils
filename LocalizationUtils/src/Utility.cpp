@@ -17,13 +17,22 @@ namespace utility
 		return version;
 	}
 
-	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const json::JsonBuilder& localizationData)
+	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const std::optional<json::JsonBuilder>& localizationData)
 	{
 		std::filesystem::path fileName = pathToLocalizationFolder / format(global::localizationFile, language);
 
 		if (!std::filesystem::exists(fileName))
 		{
-			std::ofstream(fileName) << localizationData;
+			std::ofstream file(fileName);
+
+			if (localizationData)
+			{
+				file << *localizationData;
+			}
+			else
+			{
+				std::ofstream(fileName) << "{}";
+			}
 		}
 
 		return fileName;
