@@ -204,34 +204,34 @@ jobs:
     steps:
     - uses: actions/checkout@v7
   
-    - uses: LazyPanda07/extract-current-branch@master
+    - uses: LazyPanda07/extract-current-branch@v1.0.0
     
     - name: Setup release version variable
       shell: pwsh
       run: echo "VERSION=$($($($(Select-String -Path .\LocalizationUtils\src\Utility.cpp -Pattern version) -split '( = )')[3].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
 
     - name: Download artifacts
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       uses: actions/download-artifact@v8
       
     - name: Create Windows zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip windows.zip Windows/localization_utils_settings.json Windows/LocalizationUtils.exe
     
     - name: Create Windows ARM zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip windows_aarch64.zip WindowsARM/localization_utils_settings.json WindowsARM/LocalizationUtils.exe
 
     - name: Create Linux zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip linux.zip Linux/localization_utils_settings.json Linux/LocalizationUtils
 
     - name: Create Linux ARM zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip linux_aarch64.zip LinuxARM/localization_utils_settings.json LinuxARM/LocalizationUtils
 
     - name: Publish
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: gh release create v${{ env.VERSION }} *.zip --title v${{ env.VERSION }} --generate-notes
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
