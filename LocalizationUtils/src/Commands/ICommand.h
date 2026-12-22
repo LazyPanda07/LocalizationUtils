@@ -9,10 +9,10 @@ namespace commands
 		class ICommand
 		{
 		protected:
-			const json::JSONParser& settings;
+			const json::JsonParser& settings;
 
 		public:
-			ICommand(const json::JSONParser& settings);
+			ICommand(const json::JsonParser& settings);
 
 			virtual void run() const = 0;
 

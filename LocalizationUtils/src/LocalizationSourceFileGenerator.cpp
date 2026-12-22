@@ -1,10 +1,10 @@
 #include "LocalizationSourceFileGenerator.h"
 
-using namespace std;
+#include <MapJsonIterator.h>
 
-void LocalizationSourceFileGenerator::appendCore(ostream& cppFile, const string& originalLanguage)
+void LocalizationSourceFileGenerator::appendCore(std::ostream& cppFile, const std::string& originalLanguage)
 {
-	cppFile << format(R"(#include <unordered_map>
+	cppFile << std::format(R"(#include <unordered_map>
 #include <string>
 #include <string_view>
 #include <cstdint>
@@ -26,22 +26,22 @@ constexpr string_view noLanguageError = "Wrong language";
 )", originalLanguage);
 }
 
-bool LocalizationSourceFileGenerator::appendLanguage(ostream& cppFile, const json::JSONParser& dictionary, const string& language)
+bool LocalizationSourceFileGenerator::appendLanguage(std::ostream& cppFile, const json::JsonParser& dictionary, const std::string& language)
 {
 	using namespace utility;
 
-	if (dictionary.getParsedData().data.empty())
+	if (!dictionary.getParsedData().size())
 	{
 		return false;
 	}
 
-	string result = format(R"(const unordered_map<string, string> {}Dictionary = 
+	std::string result = format(R"(const unordered_map<string, string> {}Dictionary = 
 {}
 )", language, '{');
 
-	for (const auto& [key, value] : dictionary)
+	for (const auto& [key, value] : json::MapJsonIterator(dictionary.getParsedData()))
 	{
-		result += "\t{ \"" + key + "\", \"" + get<string>(value) + "\" },\n";
+		result += "\t{ \"" + key + "\", \"" + value.get<std::string>() + "\" },\n";
 	}
 
 	result.pop_back();
@@ -49,12 +49,12 @@ bool LocalizationSourceFileGenerator::appendLanguage(ostream& cppFile, const jso
 
 	result += "\n};\n";
 
-	cppFile << result << endl;
+	cppFile << result << std::endl;
 
 	return true;
 }
 
-void LocalizationSourceFileGenerator::appendDictionaryWithAllLanguages(ostream& cppFile, const vector<string>& languages)
+void LocalizationSourceFileGenerator::appendDictionaryWithAllLanguages(std::ostream& cppFile, const std::vector<std::string>& languages)
 {
 	using namespace utility;
 
@@ -63,7 +63,7 @@ void LocalizationSourceFileGenerator::appendDictionaryWithAllLanguages(ostream& 
 		return;
 	}
 
-	string result = "const unordered_map<string, const unordered_map<string, string>*> dictionaries = \n{";
+	std::string result = "const unordered_map<string, const unordered_map<string, string>*> dictionaries = \n{";
 
 	for (const auto& i : languages)
 	{
@@ -78,7 +78,7 @@ void LocalizationSourceFileGenerator::appendDictionaryWithAllLanguages(ostream& 
 	cppFile << result;
 }
 
-void LocalizationSourceFileGenerator::appendCCFunctions(ostream& cppFile)
+void LocalizationSourceFileGenerator::appendCCFunctions(std::ostream& cppFile)
 {
 	cppFile << R"(LOCALIZATION_API const char* getLocalizedString(const char* key, const char* language)
 {
@@ -198,7 +198,7 @@ LOCALIZATION_API void freeDictionary(const char** keys, const char** values)
 )";
 }
 
-LocalizationSourceFileGenerator::LocalizationSourceFileGenerator(const json::JSONParser& settings) :
+LocalizationSourceFileGenerator::LocalizationSourceFileGenerator(const json::JsonParser& settings) :
 	settings(settings)
 {
 	localizationFolder /= global::startFolder;
@@ -208,39 +208,39 @@ LocalizationSourceFileGenerator::LocalizationSourceFileGenerator(const json::JSO
 
 void LocalizationSourceFileGenerator::generate() const
 {
-	vector<string> languages = json::utility::JSONArrayWrapper(settings.getArray(settings::otherLanguagesSetting)).getAsStringArray();
-	filesystem::directory_iterator it(localizationFolder);
-	filesystem::path intermediateFolder;
+	std::vector<std::string> languages = json::utility::JsonArrayWrapper(settings.get<std::vector<json::JsonObject>>(settings::otherLanguagesSetting)).as<std::string>();
+	std::filesystem::directory_iterator it(localizationFolder);
+	std::filesystem::path intermediateFolder;
 
 	intermediateFolder /= global::startFolder;
 
 	intermediateFolder /= folders::intermediateFolder;
 
-	ofstream cppFile(intermediateFolder / files::generatedCPPFile);
+	std::ofstream cppFile(intermediateFolder / files::generatedCPPFile);
 
-	languages.insert(languages.begin(), settings.getString(settings::originalLanguageSetting));
+	languages.insert(languages.begin(), settings.get<std::string>(settings::originalLanguageSetting));
 
-	LocalizationSourceFileGenerator::appendCore(cppFile, settings.getString(settings::originalLanguageSetting));
+	LocalizationSourceFileGenerator::appendCore(cppFile, settings.get<std::string>(settings::originalLanguageSetting));
 
 	for (const auto& i : it)
 	{
-		string fileName = i.path().string();
+		std::string fileName = i.path().string();
 
-		if (fileName.find(files::metaFile) != string::npos)
+		if (fileName.find(files::metaFile) != std::string::npos)
 		{
 			continue;
 		}
 
-		string language = string(fileName.begin() + fileName.rfind('_') + 1, fileName.begin() + fileName.rfind('.'));
+		std::string language = std::string(fileName.begin() + fileName.rfind('_') + 1, fileName.begin() + fileName.rfind('.'));
 
-		if (ranges::find(languages, language) == languages.end())
+		if (std::ranges::find(languages, language) == languages.end())
 		{
 			continue;
 		}
 
-		if (!LocalizationSourceFileGenerator::appendLanguage(cppFile, json::JSONParser(ifstream(fileName)), language))
+		if (!LocalizationSourceFileGenerator::appendLanguage(cppFile, json::JsonParser(std::ifstream(fileName)), language))
 		{
-			erase(languages, language);
+			std::erase(languages, language);
 		}
 	}
 

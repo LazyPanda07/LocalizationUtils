@@ -11,9 +11,9 @@ namespace utility
 {
 	std::string getLocalizationUtilsVersion();
 
-	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const json::JSONBuilder& localizationData = json::JSONBuilder(CP_UTF8));
+	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const json::JsonBuilder& localizationData = {});
 
-	json::JSONBuilder copyOriginalLanguage(const json::JSONParser& originalLanguageKeys, const std::unordered_set<std::string>& existingKeys = std::unordered_set<std::string>());
+	json::JsonBuilder copyOriginalLanguage(const json::JsonParser& originalLanguageKeys, const std::unordered_set<std::string>& existingKeys = {});
 
 	std::filesystem::path generateSettingsFile();
 
@@ -36,7 +36,7 @@ namespace utility
 			{
 				tem = part;
 			}
-			
+
 			if (tem.back() == '\\' || tem.back() == '/')
 			{
 				return std::move(tem) + makePath(std::forward<Args>(args)...);

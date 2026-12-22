@@ -1,81 +1,81 @@
 #include "GenerateCommand.h"
 
-using namespace std;
+#include <MapJsonIterator.h>
 
 namespace commands
 {
-	void GenerateCommand::start(const filesystem::path& localizationFolder, const string& originalLanguage, const vector<string>& otherLanguages) const
+	void GenerateCommand::start(const std::filesystem::path& localizationFolder, const std::string& originalLanguage, const std::vector<std::string>& otherLanguages) const
 	{
-		json::JSONBuilder metaBuilder(CP_UTF8);
+		json::JsonBuilder metaBuilder;
 
-		filesystem::create_directory(localizationFolder);
+		std::filesystem::create_directory(localizationFolder);
 
-		metaBuilder[originalLanguage] = encoding::SHA256::getHash((ostringstream() << ifstream(utility::makeLocalizationFile(originalLanguage, localizationFolder)).rdbuf()).str());
+		metaBuilder[originalLanguage] = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(utility::makeLocalizationFile(originalLanguage, localizationFolder)).rdbuf()).str());
 
-		for (const string& otherLanguage : otherLanguages)
+		for (const std::string& otherLanguage : otherLanguages)
 		{
-			metaBuilder[otherLanguage] = encoding::SHA256::getHash((ostringstream() << ifstream(utility::makeLocalizationFile(otherLanguage, localizationFolder)).rdbuf()).str());
+			metaBuilder[otherLanguage] = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(utility::makeLocalizationFile(otherLanguage, localizationFolder)).rdbuf()).str());
 		}
 
-		ofstream(localizationFolder / files::metaFile) << metaBuilder;
+		std::ofstream(localizationFolder / files::metaFile) << metaBuilder;
 	}
 
-	json::utility::jsonObject GenerateCommand::updateOtherLanguages(const filesystem::path& localizationFolder, const vector<string>& otherLanguages) const
+	json::JsonObject GenerateCommand::updateOtherLanguages(const std::filesystem::path& localizationFolder, const std::vector<std::string>& otherLanguages) const
 	{
-		json::utility::jsonObject result;
-		json::JSONBuilder metaBuilder(json::JSONParser(ifstream(localizationFolder / files::metaFile)).getParsedData(), CP_UTF8);
+		json::JsonObject result;
+		json::JsonBuilder metaBuilder(json::JsonParser(std::ifstream(localizationFolder / files::metaFile)).getParsedData(), CP_UTF8);
 
-		for (const string& otherLanguage : otherLanguages)
+		for (const std::string& otherLanguage : otherLanguages)
 		{
-			if (!metaBuilder.contains(otherLanguage, json::utility::variantTypeEnum::jString))
+			if (!metaBuilder.contains<std::string>(otherLanguage))
 			{
-				metaBuilder[otherLanguage] = encoding::SHA256::getHash((ostringstream() << ifstream(utility::makeLocalizationFile(otherLanguage, localizationFolder)).rdbuf()).str());
+				metaBuilder[otherLanguage] = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(utility::makeLocalizationFile(otherLanguage, localizationFolder)).rdbuf()).str());
 			}
 		}
 
-		ofstream(localizationFolder / files::metaFile) << metaBuilder;
+		std::ofstream(localizationFolder / files::metaFile) << metaBuilder;
 
 		metaBuilder.getObject(result);
 
 		return result;
 	}
 
-	void GenerateCommand::repeat(const filesystem::path& localizationFolder, const string& originalLanguage, const vector<string>& otherLanguages) const
+	void GenerateCommand::repeat(const std::filesystem::path& localizationFolder, const std::string& originalLanguage, const std::vector<std::string>& otherLanguages) const
 	{
-		unordered_map<string, string> localizationFiles;
-		json::JSONParser localizationKeys;
-		json::JSONParser metaParser(this->updateOtherLanguages(localizationFolder, otherLanguages));
+		std::unordered_map<std::string, std::string> localizationFiles;
+		json::JsonParser localizationKeys;
+		json::JsonParser metaParser(this->updateOtherLanguages(localizationFolder, otherLanguages));
 
-		for (const auto& it : filesystem::directory_iterator(localizationFolder))
+		for (const auto& it : std::filesystem::directory_iterator(localizationFolder))
 		{
-			string fileName = it.path().string();
+			std::string fileName = it.path().string();
 
-			if (fileName.find(files::metaFile) != string::npos)
+			if (fileName.find(files::metaFile) != std::string::npos)
 			{
 				continue;
 			}
 
-			string language = string(fileName.begin() + fileName.rfind('_') + 1, fileName.begin() + fileName.rfind('.'));
+			std::string language = std::string(fileName.begin() + fileName.rfind('_') + 1, fileName.begin() + fileName.rfind('.'));
 
 			localizationFiles[move(language)] = move(fileName);
 		}
 
 		if (localizationFiles.find(originalLanguage) == localizationFiles.end())
 		{
-			localizationKeys.setJSONData((ostringstream() << ifstream(utility::makeLocalizationFile(originalLanguage, localizationFolder)).rdbuf()).str());
+			localizationKeys.setJSONData((std::ostringstream() << std::ifstream(utility::makeLocalizationFile(originalLanguage, localizationFolder)).rdbuf()).str());
 		}
 		else
 		{
-			string pathToOriginalLanguageLocalizationFile = (localizationFolder / global::localizationFile).string();
+			std::string pathToOriginalLanguageLocalizationFile = (localizationFolder / global::localizationFile).string();
 
-			localizationKeys.setJSONData((ostringstream() << ifstream(vformat(pathToOriginalLanguageLocalizationFile, make_format_args(originalLanguage))).rdbuf()).str());
+			localizationKeys.setJSONData((std::ostringstream() << std::ifstream(vformat(pathToOriginalLanguageLocalizationFile, make_format_args(originalLanguage))).rdbuf()).str());
 		}
 
 		localizationFiles.erase(originalLanguage);
 
 		if (otherLanguages.size() != localizationFiles.size())
 		{
-			for (const string& otherLanguage : otherLanguages)
+			for (const std::string& otherLanguage : otherLanguages)
 			{
 				if (localizationFiles.find(otherLanguage) == localizationFiles.end())
 				{
@@ -84,12 +84,12 @@ namespace commands
 			}
 		}
 
-		const string& previousHash = metaParser.getString(originalLanguage);
+		const std::string& previousHash = metaParser.get<std::string>(originalLanguage);
 		encoding::SHA256 currentHash;
-		unordered_map<string, string> updatedHashes;
-		json::JSONBuilder updateMetaBuilder(metaParser.getParsedData(), CP_UTF8);
+		std::unordered_map<std::string, std::string> updatedHashes;
+		json::JsonBuilder updateMetaBuilder(metaParser.getParsedData(), CP_UTF8);
 
-		for (const auto& [key, value] : localizationKeys)
+		for (const auto& [key, value] : json::MapJsonIterator(localizationKeys.getParsedData()))
 		{
 			currentHash.update(key);
 		}
@@ -98,41 +98,41 @@ namespace commands
 		{
 			updateMetaBuilder[originalLanguage] = currentHash.getHash();
 
-			for (const string& otherLanguage : otherLanguages)
+			for (const std::string& otherLanguage : otherLanguages)
 			{
-				const string& pathToCurrentFile = localizationFiles[otherLanguage];
-				json::JSONParser languageParser = ifstream(pathToCurrentFile);
-				unordered_set<string> existingKeys;
-				unordered_map<const string*, const string*> values;
+				const std::string& pathToCurrentFile = localizationFiles[otherLanguage];
+				json::JsonParser languageParser = std::ifstream(pathToCurrentFile);
+				std::unordered_set<std::string> existingKeys;
+				std::unordered_map<const std::string*, const std::string*> values;
 
-				existingKeys.reserve(languageParser.getParsedData().data.size());
-				values.reserve(languageParser.getParsedData().data.size());
+				existingKeys.reserve(languageParser.getParsedData().size());
+				values.reserve(languageParser.getParsedData().size());
 
-				for (const auto& [keyLanguage, valueLanguage] : languageParser)
+				for (const auto& [keyLanguage, valueLanguage] : json::MapJsonIterator(languageParser.getParsedData()))
 				{
-					const string& key = *existingKeys.insert(keyLanguage).first;
+					const std::string& key = *existingKeys.insert(keyLanguage).first;
 
-					values[&key] = &get<string>(valueLanguage);
+					values[&key] = &valueLanguage.get<std::string>();
 				}
 
-				json::JSONBuilder updateBuilder = utility::copyOriginalLanguage(localizationKeys, existingKeys);
+				json::JsonBuilder updateBuilder = utility::copyOriginalLanguage(localizationKeys, existingKeys);
 
 				for (const auto& [key, value] : values)
 				{
 					updateBuilder[*key] = *value;
 				}
 
-				ofstream(pathToCurrentFile) << updateBuilder;
-				updatedHashes[otherLanguage] = encoding::SHA256::getHash((ostringstream() << ifstream(pathToCurrentFile).rdbuf()).str());
+				std::ofstream(pathToCurrentFile) << updateBuilder;
+				updatedHashes[otherLanguage] = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(pathToCurrentFile).rdbuf()).str());
 			}
 		}
 		else
 		{
 			for (const auto& i : otherLanguages)
 			{
-				string checkHash = encoding::SHA256::getHash((ostringstream() << ifstream(localizationFiles[i]).rdbuf()).str());
+				std::string checkHash = encoding::SHA256::getHash((std::ostringstream() << std::ifstream(localizationFiles[i]).rdbuf()).str());
 
-				if (metaParser.contains(i, json::utility::variantTypeEnum::jString) && checkHash == metaParser.getString(i))
+				if (metaParser.contains<std::string>(i) && checkHash == metaParser.get<std::string>(i))
 				{
 					continue;
 				}
@@ -146,10 +146,10 @@ namespace commands
 			updateMetaBuilder[language] = move(hash);
 		}
 
-		ofstream(localizationFolder / files::metaFile) << updateMetaBuilder;
+		std::ofstream(localizationFolder / files::metaFile) << updateMetaBuilder;
 	}
 
-	GenerateCommand::GenerateCommand(const json::JSONParser& settings) :
+	GenerateCommand::GenerateCommand(const json::JsonParser& settings) :
 		ICommand(settings)
 	{
 
@@ -157,17 +157,17 @@ namespace commands
 
 	void GenerateCommand::run() const
 	{
-		const string& originalLanguage = settings.getString(settings::originalLanguageSetting);
-		vector<string> otherLanguages = json::utility::JSONArrayWrapper(settings.getArray(settings::otherLanguagesSetting)).getAsStringArray();
-		filesystem::path localizationFolder = utility::makePath(global::startFolder, folders::localizationFolder);
+		const std::string& originalLanguage = settings.get<std::string>(settings::originalLanguageSetting);
+		std::vector<std::string> otherLanguages = json::utility::JsonArrayWrapper(settings.get<std::vector<json::JsonObject>>(settings::otherLanguagesSetting)).as<std::string>();
+		std::filesystem::path localizationFolder = utility::makePath(global::startFolder, folders::localizationFolder);
 
-		if (!filesystem::exists(localizationFolder))
+		if (!std::filesystem::exists(localizationFolder))
 		{
 			this->start(localizationFolder, originalLanguage, otherLanguages);
 		}
 		else
 		{
-			if (!filesystem::exists(localizationFolder / files::metaFile))
+			if (!std::filesystem::exists(localizationFolder / files::metaFile))
 			{
 				this->start(localizationFolder, originalLanguage, otherLanguages);
 			}

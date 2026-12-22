@@ -1,34 +1,35 @@
 #include "Validator.h"
 
-using namespace std;
-
-void Validator::checkError(const string& setting, vector<string>& errors, json::utility::variantTypeEnum type) const
+template<json::utility::JsonValues<json::JsonObject> T>
+void Validator::checkError(const std::string& setting, std::vector<std::string>& errors) const
 {
-	if (!settings.contains(setting, type))
+	using namespace std::string_view_literals;
+
+	if (!settings.contains<T>(setting))
 	{
-		errors.push_back(format(R"(Can't find "{}" setting in "{}")"sv, setting, global::settingsFile));
+		errors.push_back(std::format(R"(Can't find "{}" setting in "{}")"sv, setting, global::settingsFile));
 	}
 }
 
-Validator::Validator(const json::JSONParser& settings) :
+Validator::Validator(const json::JsonParser& settings) :
 	settings(settings)
 {
 
 }
 
-vector<string> Validator::validate() const
+std::vector<std::string> Validator::validate() const
 {
-	vector<string> errors;
+	std::vector<std::string> errors;
 
-	this->checkError(settings::originalLanguageSetting, errors);
+	this->checkError<std::string>(settings::originalLanguageSetting, errors);
 
-	this->checkError(settings::otherLanguagesSetting, errors, json::utility::variantTypeEnum::jJSONArray);
+	this->checkError<std::vector<json::JsonObject>>(settings::otherLanguagesSetting, errors);
 
 	if (global::outputFolder.empty())
 	{
-		this->checkError(settings::debugOutputFolderSetting, errors);
+		this->checkError<std::string>(settings::debugOutputFolderSetting, errors);
 
-		this->checkError(settings::releaseOutputFolderSetting, errors);
+		this->checkError<std::string>(settings::releaseOutputFolderSetting, errors);
 	}
 
 	return errors;

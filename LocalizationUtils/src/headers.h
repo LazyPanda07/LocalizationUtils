@@ -13,9 +13,9 @@
 #include <vector>
 #include <string>
 
-#include "JSONParser.h"
-#include "JSONBuilder.h"
-#include "JSONArrayWrapper.h"
+#include "JsonParser.h"
+#include "JsonBuilder.h"
+#include "JsonArrayWrapper.h"
 #include "Exceptions/CantFindValueException.h"
 
 #include "SHA256.h"

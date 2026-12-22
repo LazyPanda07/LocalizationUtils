@@ -5,10 +5,10 @@
 class CMakeFileGenerator
 {
 private:
-	const json::JSONParser& settings;
+	const json::JsonParser& settings;
 
 public:
-	CMakeFileGenerator(const json::JSONParser& settings);
+	CMakeFileGenerator(const json::JsonParser& settings);
 
 	void generate(const std::filesystem::path& pathToIntermediate, const std::filesystem::path& pathToBinaryDir) const;
 

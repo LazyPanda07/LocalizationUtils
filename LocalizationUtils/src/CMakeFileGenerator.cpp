@@ -2,40 +2,38 @@
 
 #include <algorithm>
 
-using namespace std;
-
-CMakeFileGenerator::CMakeFileGenerator(const json::JSONParser& settings) :
+CMakeFileGenerator::CMakeFileGenerator(const json::JsonParser& settings) :
 	settings(settings)
 {
 
 }
 
-void CMakeFileGenerator::generate(const filesystem::path& pathToIntermediate, const filesystem::path& pathToBinaryDir) const
+void CMakeFileGenerator::generate(const std::filesystem::path& pathToIntermediate, const std::filesystem::path& pathToBinaryDir) const
 {
-	ofstream result(pathToIntermediate / "CMakeLists.txt");
-	string binaryPath = pathToBinaryDir.string();
+	std::ofstream result(pathToIntermediate / "CMakeLists.txt");
+	std::string binaryPath = pathToBinaryDir.string();
 
 	replace(binaryPath.begin(), binaryPath.end(), '\\', '/');
 
-	result << "cmake_minimum_required(VERSION 3.27.0)" << endl << endl;
+	result << "cmake_minimum_required(VERSION 4.0.0)" << std::endl << std::endl;
 
-	result << "set(CMAKE_CXX_STANDARD 20)" << endl;
-	result << format(R"(set(CMAKE_INSTALL_PREFIX {} CACHE STRING ""))", binaryPath) << endl << endl;
+	result << "set(CMAKE_CXX_STANDARD 20)" << std::endl;
+	result << format(R"(set(CMAKE_INSTALL_PREFIX {} CACHE STRING ""))", binaryPath) << std::endl << std::endl;
 
 	result << R"(if (UNIX)
 	add_definitions(-D__LINUX__)
-endif (UNIX))" << endl << endl;
+endif (UNIX))" << std::endl << std::endl;
 
-	result << format("project({})", settings.getString("fileName")) << endl << endl;
+	result << std::format("project({})", settings.get<std::string>("fileName")) << std::endl << std::endl;
 
-	result << "add_library(${PROJECT_NAME} SHARED localization.cpp)" << endl << endl;
+	result << "add_library(${PROJECT_NAME} SHARED localization.cpp)" << std::endl << std::endl;
 
-	result << "install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX})" << endl;
+	result << "install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX})" << std::endl;
 }
 
-string CMakeFileGenerator::getResultName() const
+std::string CMakeFileGenerator::getResultName() const
 {
-	const string& fileName = settings.getString("fileName");
+	const std::string& fileName = settings.get<std::string>("fileName");
 
 #ifdef __LINUX__
 	return "lib" + fileName + ".so";
@@ -44,7 +42,7 @@ string CMakeFileGenerator::getResultName() const
 #endif // __LINUX__
 }
 
-string CMakeFileGenerator::getGenerator() const
+std::string CMakeFileGenerator::getGenerator() const
 {
 #ifdef __LINUX__
 	return "";
@@ -53,7 +51,7 @@ string CMakeFileGenerator::getGenerator() const
 #endif // __LINUX__
 }
 
-string CMakeFileGenerator::getMake() const
+std::string CMakeFileGenerator::getMake() const
 {
 #ifdef __LINUX__
 	return "make";

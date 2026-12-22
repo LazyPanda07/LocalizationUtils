@@ -7,7 +7,7 @@ namespace commands
 	class ReleaseBuildCommand : public BuildCommand
 	{
 	public:
-		ReleaseBuildCommand(const json::JSONParser& settings);
+		ReleaseBuildCommand(const json::JsonParser& settings);
 
 		~ReleaseBuildCommand() = default;
 	};

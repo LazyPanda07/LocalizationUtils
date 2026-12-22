@@ -2,24 +2,11 @@ import platform
 import subprocess
 import json
 import unittest
-import os
 from typing import List
-
-arm = os.getenv("MARCH", "")
 
 
 def run_process(args: List[str], working_dir: str) -> int:
-    global arm
-
-    if arm == "armv8-a":
-        temp_args: List = ["qemu-aarch64"]
-
-        for arg in args:
-            temp_args.append(arg)
-
-        return subprocess.run(args=temp_args, cwd=working_dir).returncode
-    else:
-        return subprocess.run(args=args, cwd=working_dir).returncode
+    return subprocess.run(args=args, cwd=working_dir).returncode
 
 
 class Test(unittest.TestCase):
@@ -28,14 +15,21 @@ class Test(unittest.TestCase):
         working_dir = "../"
 
         if platform.system() == "Windows":
-            executable_path += "Windows/LocalizationUtils.exe"
-            working_dir += "Windows"
-        elif arm == "armv8-a":
-            executable_path += "LinuxARM/LocalizationUtils"
-            working_dir += "LinuxARM"
-        else:
-            executable_path += "Linux/LocalizationUtils"
-            working_dir += "Linux"
+            if platform.machine().lower() in ("amd64", "x86_64"):
+                executable_path += "Windows/LocalizationUtils.exe"
+                working_dir += "Windows"
+            else:
+                executable_path += "WindowsARM/LocalizationUtils.exe"
+                working_dir += "WindowsARM"
+        elif platform.system() == "Linux":
+            if platform.machine().lower() in ("amd64", "x86_64"):
+                executable_path += "Linux/LocalizationUtils"
+                working_dir += "Linux"
+            else:
+                executable_path += "LinuxARM/LocalizationUtils"
+                working_dir += "LinuxARM"
+
+        print(f"Run in {working_dir}")
 
         with open(f"{working_dir}/localization_utils_settings.json", "r") as file:
             settings = json.load(file)

@@ -3,42 +3,43 @@
 #include <format>
 #include <fstream>
 
-#include "JSONBuilder.h"
+#include <MapJsonIterator.h>
+#include <JSONBuilder.h>
 
 #include "Constants.h"
 
-using namespace std;
-
 namespace utility
 {
-	string getLocalizationUtilsVersion()
+	std::string getLocalizationUtilsVersion()
 	{
-		string version = "1.2.2";
+		std::string version = "1.3.0";
 
 		return version;
 	}
 
-	filesystem::path makeLocalizationFile(const string& language, const filesystem::path& pathToLocalizationFolder, const json::JSONBuilder& localizationData)
+	std::filesystem::path makeLocalizationFile(const std::string& language, const std::filesystem::path& pathToLocalizationFolder, const json::JsonBuilder& localizationData)
 	{
-		filesystem::path fileName = pathToLocalizationFolder / format(global::localizationFile, language);
+		std::filesystem::path fileName = pathToLocalizationFolder / format(global::localizationFile, language);
 
-		if (!filesystem::exists(fileName))
+		if (!std::filesystem::exists(fileName))
 		{
-			ofstream(fileName) << localizationData;
+			std::ofstream(fileName) << localizationData;
 		}
 
 		return fileName;
 	}
 
-	json::JSONBuilder copyOriginalLanguage(const json::JSONParser& originalLanguageKeys, const unordered_set<string>& existingKeys)
+	json::JsonBuilder copyOriginalLanguage(const json::JsonParser& originalLanguageKeys, const std::unordered_set<std::string>& existingKeys)
 	{
-		json::JSONBuilder result(CP_UTF8);
-		unordered_set<string>::const_iterator endIterator = existingKeys.end();
+		json::JsonBuilder result;
+		std::unordered_set<std::string>::const_iterator endIterator = existingKeys.end();
 
-		for (const auto& [key, value] : originalLanguageKeys)
+		for (const auto& [key, value] : json::MapJsonIterator(originalLanguageKeys.getParsedData()))
 		{
 			if (existingKeys.find(key) == endIterator)
 			{
+				using namespace std::string_literals;
+
 				result[key] = ""s;
 			}
 		}
@@ -46,30 +47,32 @@ namespace utility
 		return result;
 	}
 
-	filesystem::path generateSettingsFile()
+	std::filesystem::path generateSettingsFile()
 	{
-		filesystem::path pathToSettingsFile = utility::makePath(global::startFolder, global::settingsFile);
+		using namespace std::string_literals;
 
-		if (filesystem::exists(pathToSettingsFile))
+		std::filesystem::path pathToSettingsFile = utility::makePath(global::startFolder, global::settingsFile);
+
+		if (std::filesystem::exists(pathToSettingsFile))
 		{
 			return pathToSettingsFile;
 		}
 
-		json::JSONBuilder settingsFile(CP_UTF8);
-		vector<json::utility::jsonObject> otherLanguages;
+		json::JsonBuilder settingsFile;
+		std::vector<json::JsonObject> otherLanguages;
 
 		settingsFile[settings::originalLanguageSetting] = "en"s;
-		settingsFile[settings::otherLanguagesSetting] = move(otherLanguages);
+		settingsFile[settings::otherLanguagesSetting] = std::move(otherLanguages);
 		settingsFile[settings::debugOutputFolderSetting] = ""s;
 		settingsFile[settings::releaseOutputFolderSetting] = ""s;
 		settingsFile[settings::fileNameSetting] = "LocalizationData";
 
-		ofstream(pathToSettingsFile) << settingsFile;
+		std::ofstream(pathToSettingsFile) << settingsFile;
 
 		return pathToSettingsFile;
 	}
 
-	void appendSlash(string& source)
+	void appendSlash(std::string& source)
 	{
 		if (source.size() && (source.back() != '/' && source.back() != '\\'))
 		{

@@ -1,0 +1,21 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="DebugDLL" />
+    <BuildType Name="ProductionRelease" />
+    <BuildType Name="ProductionReleaseDLL" />
+    <BuildType Name="Release" />
+    <BuildType Name="ReleaseDLL" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Dependencies/">
+    <Project Path="JSON/JSON.vcxproj" Id="f6b57139-d9f3-4b02-aa92-4e1f417649da" />
+    <Project Path="SHA256/SHA256.vcxproj" Id="91f7fb1e-1d8d-4544-99e2-23d409d666ab" />
+  </Folder>
+  <Project Path="LocalizationUtils/LocalizationUtils.vcxproj" Id="b4a287bf-c67a-4ff1-b2e2-95366c54ff94">
+    <BuildType Solution="DebugDLL|*" Project="Debug" />
+    <BuildType Solution="ProductionReleaseDLL|*" Project="Release" />
+    <BuildType Solution="ProductionRelease|*" Project="Release" />
+    <BuildType Solution="ReleaseDLL|*" Project="Release" />
+  </Project>
+</Solution>

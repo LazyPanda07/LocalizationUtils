@@ -1,13 +1,12 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/install-dir)
 
 if (UNIX)
 	add_definitions(-D__LINUX__)
 endif (UNIX)
 
-project(LocalizationUtils VERSION 1.2.0)
+project(LocalizationUtils VERSION 1.3.0)
 
 add_executable(
 	${PROJECT_NAME}

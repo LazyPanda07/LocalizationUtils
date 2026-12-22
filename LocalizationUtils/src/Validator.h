@@ -5,13 +5,14 @@
 class Validator
 {
 private:
-	const json::JSONParser& settings;
+	const json::JsonParser& settings;
 
 private:
-	void checkError(const std::string& setting, std::vector<std::string>& errors, json::utility::variantTypeEnum type = json::utility::variantTypeEnum::jString) const;
+	template<json::utility::JsonValues<json::JsonObject> T>
+	void checkError(const std::string& setting, std::vector<std::string>& errors) const;
 
 public:
-	Validator(const json::JSONParser& settings);
+	Validator(const json::JsonParser& settings);
 
 	std::vector<std::string> validate() const;
 

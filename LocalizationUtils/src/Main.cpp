@@ -38,7 +38,7 @@ int main(int argc, char** argv)
 		filesystem::create_directories(global::startFolder);
 	}
 
-	json::JSONParser settings = ifstream(utility::generateSettingsFile());
+	json::JsonParser settings = ifstream(utility::generateSettingsFile());
 
 	Validator validator(settings);
 

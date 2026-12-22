@@ -4,7 +4,7 @@ namespace commands
 {
 	namespace interfaces
 	{
-		ICommand::ICommand(const json::JSONParser& settings) :
+		ICommand::ICommand(const json::JsonParser& settings) :
 			settings(settings)
 		{
 

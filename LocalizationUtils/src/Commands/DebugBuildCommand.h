@@ -7,7 +7,7 @@ namespace commands
 	class DebugBuildCommand : public BuildCommand
 	{
 	public:
-		DebugBuildCommand(const json::JSONParser& settings);
+		DebugBuildCommand(const json::JsonParser& settings);
 
 		~DebugBuildCommand() = default;
 	};

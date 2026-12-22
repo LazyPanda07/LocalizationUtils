@@ -10,7 +10,7 @@ namespace commands
 		std::string outputFolder;
 
 	public:
-		BuildCommand(const json::JSONParser& settings, const std::string& outputFolder);
+		BuildCommand(const json::JsonParser& settings, const std::string& outputFolder);
 
 		void run() const override;
 
